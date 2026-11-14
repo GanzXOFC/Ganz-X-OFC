@@ -28,7 +28,7 @@ button:disabled{opacity:.5}
 #send-form input{flex:1;min-width:0}
 .muted{color:#bca9e8;font-size:12px}
 
-#admin-home,#coins-panel{display:none}
+#admin-home,#coins-panel,#redeem-panel{display:none}
 .admin-menu{display:grid;gap:12px;margin-top:14px}
 .admin-menu button{width:100%;min-height:76px;text-align:left;padding:16px;background:#211a32;border:1px solid #514174;font-size:16px}
 .admin-menu button span{display:block;font-size:12px;font-weight:400;color:#c9b9e8;margin-top:6px}
@@ -57,18 +57,18 @@ button:disabled{opacity:.5}
 </section>
 
 
+
 <section id="admin-home">
   <div class="panel">
-    <strong>MENU</strong>
-    <p class="muted"></p>
+    <strong>MENU ADMIN</strong>
     <div class="admin-menu">
-      <button type="button" id="open-chat-panel">
-        💬 PELANGGAN
-        <span></span>
-      </button>
       <button type="button" id="open-coins-panel">
         🪙 COINS
-        <span></span>
+        <span>Tambah coins ke username</span>
+      </button>
+      <button type="button" id="open-redeem-panel">
+        🎟️ KODE REDEEM
+        <span>Buat kode redeem coins</span>
       </button>
     </div>
     <div style="margin-top:14px">
@@ -86,31 +86,40 @@ button:disabled{opacity:.5}
 
     <div class="coin-result" style="margin-top:14px">
       <strong>🔎 CARI USERNAME</strong>
-      <p class="muted">Masukkan minimal 2 karakter username.</p>
-      <input id="coin-search-input" placeholder="Cari username pelanggan..." autocomplete="off">
-      <button type="button" id="coin-search-button" style="width:100%;margin-top:9px">CARI AKUN</button>
+      <p class="muted">Masukkan minimal 2 karakter username</p>
+      <input id="coin-search-input" placeholder="Cari username" autocomplete="off">
+      <button type="button" id="coin-search-button" style="width:100%;margin-top:9px">CARI USERNAME</button>
       <div id="coin-search-results"></div>
     </div>
 
     <div class="coin-result">
-      <strong>👤 AKUN TERPILIH</strong>
-      <div id="coin-selected-account" class="muted" style="margin-top:8px">Belum ada akun dipilih.</div>
+      <strong>👤 USERNAME</strong>
+      <div id="coin-selected-account" class="muted" style="margin-top:8px">Belum ada username</div>
       <form id="coin-add-form" style="display:grid;gap:9px;margin-top:12px">
-        <label class="subheading" for="coin-add-amount">JUMLAH COINS</label>
-        <input id="coin-add-amount" type="number" min="1" max="1000000" placeholder="Masukkan jumlah coins" required>
+        <label class="subheading" for="coin-add-amount">COINS</label>
+        <input id="coin-add-amount" type="number" min="1" max="1000000" placeholder="Masukan coins" required>
         <button type="submit" id="coin-add-submit">TAMBAH COINS</button>
       </form>
       <div id="coin-add-result" class="muted" style="margin-top:9px"></div>
     </div>
+  </div>
+</section>
 
-    <div class="coin-result">
+<section id="redeem-panel">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <strong>🎟️ KODE REDEEM</strong>
+      <button type="button" id="redeem-back-home" class="back-button">KEMBALI</button>
+    </div>
+
+    <div class="coin-result" style="margin-top:14px">
       <strong>🎟️ BUAT KODE REDEEM</strong>
       <form id="redeem-create-form" style="display:grid;gap:9px;margin-top:12px">
         <label class="subheading" for="redeem-amount">COINS PER KODE</label>
-        <input id="redeem-amount" type="number" min="1" max="1000000" placeholder="Jumlah coins per kode" required>
-        <label class="subheading" for="redeem-quantity">JUMLAH KODE</label>
+        <input id="redeem-amount" type="number" min="1" max="1000000" placeholder="Jumlah coins" required>
+        <label class="subheading" for="redeem-quantity">KODE</label>
         <input id="redeem-quantity" type="number" min="1" max="100" placeholder="Jumlah kode (maksimal 100)" required>
-        <label class="subheading" for="redeem-max-uses">BATAS PEMAKAI PER KODE</label>
+        <label class="subheading" for="redeem-max-uses">PEMAKAIAN PER KODE</label>
         <input id="redeem-max-uses" type="number" min="1" max="100000" value="1" required>
         <button type="submit" id="redeem-create-submit">BUAT KODE REDEEM</button>
       </form>
@@ -517,6 +526,7 @@ button:disabled{opacity:.5}
       inbox.style.display = "none";
       document.getElementById("admin-home").style.display = "block";
       document.getElementById("coins-panel").style.display = "none";
+      document.getElementById("redeem-panel").style.display = "none";
       await sendPresence();
 
       if (presenceTimer) clearInterval(presenceTimer);
@@ -554,23 +564,31 @@ button:disabled{opacity:.5}
     inbox.style.display = "none";
     document.getElementById("admin-home").style.display = "none";
     document.getElementById("coins-panel").style.display = "none";
+    document.getElementById("redeem-panel").style.display = "none";
     login.style.display = "grid";
     keyInput.value = "";
   }
 
   document.getElementById("home-logout-button").addEventListener("click", logoutAdmin);
 
-  document.getElementById("open-chat-panel").addEventListener("click", async () => {
-    document.getElementById("admin-home").style.display = "none";
-    document.getElementById("coins-panel").style.display = "none";
-    inbox.style.display = "block";
-    await refresh();
-  });
 
   document.getElementById("open-coins-panel").addEventListener("click", () => {
     document.getElementById("admin-home").style.display = "none";
+    document.getElementById("redeem-panel").style.display = "none";
     inbox.style.display = "none";
     document.getElementById("coins-panel").style.display = "block";
+  });
+
+  document.getElementById("open-redeem-panel").addEventListener("click", () => {
+    document.getElementById("admin-home").style.display = "none";
+    document.getElementById("coins-panel").style.display = "none";
+    inbox.style.display = "none";
+    document.getElementById("redeem-panel").style.display = "block";
+  });
+
+  document.getElementById("redeem-back-home").addEventListener("click", () => {
+    document.getElementById("redeem-panel").style.display = "none";
+    document.getElementById("admin-home").style.display = "block";
   });
 
   document.getElementById("chat-back-home").addEventListener("click", () => {
@@ -665,28 +683,40 @@ button:disabled{opacity:.5}
 
   // Pencarian akun untuk Panel Coins.
   let selectedCoinUsername = "";
+  let selectedCoinCoins = 0;
+
   const searchInput = document.getElementById("coin-search-input");
   const searchResults = document.getElementById("coin-search-results");
   const selectedAccount = document.getElementById("coin-selected-account");
   const addCoinButton = document.getElementById("coin-add-submit");
   const addCoinResult = document.getElementById("coin-add-result");
 
+  selectedAccount.style.whiteSpace = "pre-line";
+  addCoinResult.style.whiteSpace = "pre-line";
+
+  function showSelectedUsername(username, coins) {
+    selectedAccount.textContent =
+      "Username : " + username + "\n" +
+      "Coins : " + Number(coins).toLocaleString("id-ID");
+  }
+
   searchResults.addEventListener("click", event => {
     const choice = event.target.closest("button.coin-user");
     if (!choice || !searchResults.contains(choice)) return;
 
     selectedCoinUsername = choice.dataset.username || "";
-    selectedAccount.textContent = selectedCoinUsername + " | Saldo: " +
-      Number(choice.dataset.coins).toLocaleString("id-ID") + " coins";
+    selectedCoinCoins = Number(choice.dataset.coins || 0);
+
+    showSelectedUsername(selectedCoinUsername, selectedCoinCoins);
     addCoinResult.textContent = "";
   });
-
 
   document.getElementById("coin-search-button").addEventListener("click", async () => {
     const query = searchInput.value.trim();
     searchResults.replaceChildren();
     selectedCoinUsername = "";
-    selectedAccount.textContent = "Belum ada akun dipilih.";
+    selectedCoinCoins = 0;
+    selectedAccount.textContent = "Belum ada username";
 
     if (query.length < 2) {
       searchResults.textContent = "Masukkan minimal 2 karakter.";
@@ -699,6 +729,7 @@ button:disabled{opacity:.5}
 
     try {
       const data = await api("/admin/search-accounts?q=" + encodeURIComponent(query));
+
       if (!data.users || !data.users.length) {
         searchResults.textContent = "Username tidak ditemukan.";
       } else {
@@ -706,17 +737,13 @@ button:disabled{opacity:.5}
           const choice = document.createElement("button");
           choice.type = "button";
           choice.className = "coin-user";
-          choice.textContent = user.username + " — " + Number(user.coins).toLocaleString("id-ID") + " coins";
+          choice.style.whiteSpace = "pre-line";
+          choice.textContent =
+            "Username : " + user.username + "\n" +
+            "Coins : " + Number(user.coins).toLocaleString("id-ID");
+
           choice.dataset.username = user.username;
           choice.dataset.coins = String(user.coins);
-
-          choice.onclick = function () {
-            selectedCoinUsername = user.username;
-            selectedAccount.textContent =
-              user.username + " | Saldo: " +
-              Number(user.coins).toLocaleString("id-ID") + " coins";
-            addCoinResult.textContent = "Akun berhasil dipilih.";
-          };
 
           searchResults.appendChild(choice);
         }
@@ -729,17 +756,15 @@ button:disabled{opacity:.5}
 
         if (chosenUser) {
           selectedCoinUsername = chosenUser.username;
-          selectedAccount.textContent =
-            chosenUser.username + " | Saldo: " +
-            Number(chosenUser.coins).toLocaleString("id-ID") + " coins";
-          addCoinResult.textContent = "Akun berhasil dipilih.";
+          selectedCoinCoins = Number(chosenUser.coins);
+          showSelectedUsername(selectedCoinUsername, selectedCoinCoins);
         }
       }
     } catch (e) {
       searchResults.textContent = e.message;
     } finally {
       button.disabled = false;
-      button.textContent = "CARI AKUN";
+      button.textContent = "CARI USERNAME";
     }
   });
 
@@ -752,34 +777,51 @@ button:disabled{opacity:.5}
 
   document.getElementById("coin-add-form").addEventListener("submit", async e => {
     e.preventDefault();
+
     if (!selectedCoinUsername) {
-      addCoinResult.textContent = "Pilih akun terlebih dahulu.";
+      addCoinResult.textContent = "Pilih username terlebih dahulu.";
       return;
     }
 
     const amount = Number(document.getElementById("coin-add-amount").value);
+
     if (!Number.isInteger(amount) || amount < 1 || amount > 1000000) {
       addCoinResult.textContent = "Jumlah coins harus 1 sampai 1.000.000.";
       return;
     }
 
+    const coinsBefore = selectedCoinCoins;
+    addCoinButton.disabled = true;
     addCoinResult.textContent = "Sedang menambahkan coins...";
 
     try {
       const data = await api("/admin/add-coins", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({username: selectedCoinUsername, amount})
+        body: JSON.stringify({
+          username: selectedCoinUsername,
+          amount
+        })
       });
-      selectedAccount.textContent = data.username + " | Saldo terbaru: " +
-        Number(data.coins).toLocaleString("id-ID") + " coins";
-      addCoinResult.textContent = "Berhasil menambahkan " +
-        amount.toLocaleString("id-ID") + " coins.";
+
+      const coinsAfter = Number(data.coins);
+      selectedCoinUsername = data.username || selectedCoinUsername;
+      selectedCoinCoins = coinsAfter;
+
+      showSelectedUsername(selectedCoinUsername, coinsAfter);
+
+      addCoinResult.textContent =
+        "Username : " + selectedCoinUsername + "\n" +
+        "Coins Sebelum : " + coinsBefore.toLocaleString("id-ID") + "\n" +
+        "Coins Sesudah : " + coinsAfter.toLocaleString("id-ID") + "\n" +
+        "Coins di berikan : " + amount.toLocaleString("id-ID") + "\n" +
+        "Refresh Web - Ss done ✅";
+
       document.getElementById("coin-add-amount").value = "";
-      document.getElementById("coin-search-button").click();
     } catch (e) {
       addCoinResult.textContent = e.message;
     } finally {
+      addCoinButton.disabled = false;
     }
   });
 
